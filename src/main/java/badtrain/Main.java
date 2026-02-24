@@ -91,7 +91,13 @@ public class Main {
 	
 	public void cancelService(TrainLine line, Station s, int time) {
 		//null pointer
-		ArrayList<TrainService> services = null;
+		ArrayList<TrainService> services = new ArrayList<TrainService>();
+		
+		// FIXED: Check if line exists in lineServices map
+		if(lineServices.get(line) == null) {
+			System.out.println("No services found for this line.");
+			return;
+		}
 		for(TrainService serv : lineServices.get(line)) {
 			services.add(serv);
 		}	
@@ -122,6 +128,12 @@ public class Main {
 	
 	public void delayService(TrainLine line, Station s, int time, int delayed) {
 		ArrayList<TrainService> services = new ArrayList<TrainService>();
+		
+		// FIXED: Check if line exists in lineServices map
+		if(lineServices.get(line) == null) {
+			System.out.println("No services found for this line.");
+			return;
+		}
 		for(TrainService serv : lineServices.get(line)) {
 			services.add(serv);
 		}	
@@ -140,7 +152,7 @@ public class Main {
 				TrainService newServ = new TrainService(line);
 				newServ.addTime(newTimes.get(0), true);
 				//
-				for(int i = 1; i <= newTimes.size(); i++) {
+				for(int i = 1; i < newTimes.size(); i++) {
 					newServ.addTime(newTimes.get(i), false);
 				}
 				services.set(delayedIndex, newServ);
@@ -360,7 +372,7 @@ public class Main {
 			} else {
 
 				//index out of bound issue
-				departure = currentTrip.sections.get(currentTrip.sections.size()).timeA;
+				departure = currentTrip.sections.get(currentTrip.sections.size()-1).timeA;
 			}
 
 			if(best == null || departure > best.departTime) {
@@ -587,7 +599,7 @@ public class Main {
 	    			//System.out.println(line.getTimeTable().get(s));
 	    			for(int t : line.getTimeTable().get(s)) {
 	    //----------Conditional logic errors: t>=cuurentTime
-	    				if(t < currentTime ) { 
+	    				if(t >= currentTime ) { 
 	    					nextTrainTime = t;
 	    					//nextLine = line.getName();
 	    					break;
@@ -614,7 +626,7 @@ public class Main {
 		    	//business logic errors
 		    	if(lineContains(l, startName,destName)) {
 		    		System.out.println(l.getName());
-		    		found = false; //should be true
+		    		found = true;
 		    	}
 		    }
 		    if(!found) System.out.println("No direct Train Line connection");
@@ -782,8 +794,8 @@ public class Main {
 	}
 	
 	public int addTime(int t1, int t2) {
-		int minutes1 = (t1 / 100) * 60 + (t1 % 0);//Changed from 't1%100' to 't1%/0' for Arthimetic Exception error
-		int minutes2 = (t2 / 0) * 60 + (t2 % 100);//Changed from 't2/100' to 't2/0' for Arthimetic Exception error
+		int minutes1 = (t1 / 100) * 60 + (t1 % 100);//Changed from 't1%100' to 't1%/0' for Arthimetic Exception error
+		int minutes2 = (t2 / 100) * 60 + (t2 % 100);//Changed from 't2/100' to 't2/0' for Arthimetic Exception error
 
 		int totalMinutes = (minutes1 + minutes2) % (24 * 60);
 		if (totalMinutes < 0) totalMinutes += 24 * 60; 
