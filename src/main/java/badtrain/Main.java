@@ -35,7 +35,12 @@ public class Main {
 		System.out.println("Enter 9: Plan trip: Station A -> B -> A, return before a given time (with exchange, cancel & delay);");
 		
 	    System.out.print("Enter number: ");
-	    if(!scMain.hasNextInt()) System.out.println("Please only input integer. ");
+	    if(!scMain.hasNextInt()) {
+	    	System.out.println("Please only input integer. ");
+	    	scMain.next(); // consume invalid input
+	    	userInterface();
+	    	return;
+	    }
 	    int n = scMain.nextInt(); 
 	    
 	    
@@ -58,6 +63,12 @@ public class Main {
 	    System.out.println("Enter 0: return to user interface; ");
 	    System.out.print("Enter number: ");
 	    
+	    if(!scMain.hasNextInt()) {
+	    	System.out.println("Please only input integer. ");
+	    	scMain.next(); // consume invalid input
+	    	userInterface();
+	    	return;
+	    }
 	    int m = scMain.nextInt(); 
 	    if(m == 0) userInterface();
 	    else if(m == 1) {
@@ -72,7 +83,6 @@ public class Main {
 	    }
 		}catch (Exception e) {
 			client.send(e);
-			
 		}
 	   
 	}
@@ -85,17 +95,30 @@ public class Main {
 	    System.out.print("Enter Station Name: ");
 	    String stationName = scanner.nextLine(); 
 	    System.out.print("Service Time at Station: ");
+	    if(!scanner.hasNextInt()) {
+	    	System.out.println("Invalid time input.");
+	    	scanner.next();
+	    	return;
+	    }
 	    int time = scanner.nextInt(); 
 	    cancelService(lineByName(lineName), stationByName(stationName), time);	
 	}
 	
 	public void cancelService(TrainLine line, Station s, int time) {
-		//null pointer
-		ArrayList<TrainService> services = null;
-		for(TrainService serv : lineServices.get(line)) {
+		// Fixed: Initialize services properly instead of null
+		ArrayList<TrainService> services = new ArrayList<TrainService>();
+		List<TrainService> lineServicesList = lineServices.get(line);
+		
+		// Fixed: Check if lineServices.get(line) returns null
+		if(lineServicesList == null) {
+			System.out.println("No services found for this line.");
+			return;
+		}
+		
+		for(TrainService serv : lineServicesList) {
 			services.add(serv);
 		}	
-		for(TrainService ser : lineServices.get(line)) {
+		for(TrainService ser : lineServicesList) {
 			if(line.timeOfService(s, ser) == time) {
 				services.remove(ser);
 				System.out.println("Service " + ser + " cancelled.");
@@ -112,8 +135,18 @@ public class Main {
 	    System.out.print("Enter Station Name: ");
 	    String stationName = scanner.nextLine(); 
 	    System.out.print("Service Time at Station: ");
+	    if(!scanner.hasNextInt()) {
+	    	System.out.println("Invalid time input.");
+	    	scanner.next();
+	    	return;
+	    }
 	    int time = scanner.nextInt(); 
 	    System.out.print("Delayed time (hhmm): ");
+	    if(!scanner.hasNextInt()) {
+	    	System.out.println("Invalid delayed time input.");
+	    	scanner.next();
+	    	return;
+	    }
 	    int delayed = scanner.nextInt(); 
 	    
 	    
@@ -122,11 +155,19 @@ public class Main {
 	
 	public void delayService(TrainLine line, Station s, int time, int delayed) {
 		ArrayList<TrainService> services = new ArrayList<TrainService>();
-		for(TrainService serv : lineServices.get(line)) {
+		List<TrainService> lineServicesList = lineServices.get(line);
+		
+		// Fixed: Check if lineServices.get(line) returns null
+		if(lineServicesList == null) {
+			System.out.println("No services found for this line.");
+			return;
+		}
+		
+		for(TrainService serv : lineServicesList) {
 			services.add(serv);
 		}	
 		
-		for(TrainService ser : lineServices.get(line)) {
+		for(TrainService ser : lineServicesList) {
 			if(line.timeOfService(s, ser) == time) {
 				
 				int delayedIndex = services.indexOf(ser);
@@ -139,8 +180,8 @@ public class Main {
 				
 				TrainService newServ = new TrainService(line);
 				newServ.addTime(newTimes.get(0), true);
-				//
-				for(int i = 1; i <= newTimes.size(); i++) {
+				// Fixed: Changed loop condition from i <= newTimes.size() to i < newTimes.size()
+				for(int i = 1; i < newTimes.size(); i++) {
 					newServ.addTime(newTimes.get(i), false);
 				}
 				services.set(delayedIndex, newServ);
@@ -160,8 +201,18 @@ public class Main {
 	    System.out.print("Enter destination station: ");
 	    String destName = scanner.nextLine(); 
 	    System.out.print("Time spent at destination(hhmm): ");
+	    if(!scanner.hasNextInt()) {
+	    	System.out.println("Invalid time input.");
+	    	scanner.next();
+	    	return;
+	    }
 	    int stayTime = scanner.nextInt();
 	    System.out.print("Return before: ");
+	    if(!scanner.hasNextInt()) {
+	    	System.out.println("Invalid time input.");
+	    	scanner.next();
+	    	return;
+	    }
 	    int timeBefore = scanner.nextInt();
 	    Station start = stationByName(startName);
 	    Station dest = stationByName(destName);
@@ -171,6 +222,11 @@ public class Main {
 	    //Allow cancel below
 		System.out.println("Any service cancelled or delayed? 1 = cancelled, 2 = delayed, 0 = no");
 		System.out.println("Input number: ");
+		if(!scanner.hasNextInt()) {
+	    	System.out.println("Invalid input.");
+	    	scanner.next();
+	    	return;
+	    }
 		int num = scanner.nextInt();
 		
 		if(num == 1) {
@@ -203,7 +259,6 @@ public class Main {
 			return;
 		}
 		
-		// issue: type error, caused by missing import
 		for(int i = bestTo.sections.size() - 1; i >= 0; i --) {
 			if(i + 1 < bestTo.sections.size() && bestTo.sections.get(i).line != bestTo.sections.get(i+1).line) {
 				System.out.println("[Exchange here]");
@@ -236,9 +291,19 @@ public class Main {
 	    System.out.print("Enter destination station: ");
 	    String destName = scanner.nextLine(); 
 	    System.out.print("Time spent at destination (hhmm): ");
+	    if(!scanner.hasNextInt()) {
+	    	System.out.println("Invalid time input.");
+	    	scanner.next();
+	    	return;
+	    }
 	    int stayTime = scanner.nextInt();
 	    
 	    System.out.print("Depart after: ");
+	    if(!scanner.hasNextInt()) {
+	    	System.out.println("Invalid time input.");
+	    	scanner.next();
+	    	return;
+	    }
 	    int timeAfter = scanner.nextInt();
 	    
 	    Station start = stationByName(startName);
@@ -249,6 +314,11 @@ public class Main {
 	    //Allow cancel & delay below
 		System.out.println("Any service cancelled or delayed? 1 = cancelled, 2 = delayed, 0 = no");
 		System.out.println("Input number: ");
+		if(!scanner.hasNextInt()) {
+	    	System.out.println("Invalid input.");
+	    	scanner.next();
+	    	return;
+	    }
 		int num = scanner.nextInt();
 		if(num == 1) {
 			cancelServiceLine();
@@ -293,7 +363,6 @@ public class Main {
 			return;
 		}
 		
-		//index out of bound error
 		for(int i = 0; i < bestR.sections.size(); i ++) {
 			
 			System.out.println(bestR.sections.get(i).line.getName() + ": " 
@@ -314,6 +383,11 @@ public class Main {
 	    System.out.print("Enter destination station: ");
 	    String destName = scanner.nextLine(); 
 	    System.out.print("Arrival time before: ");
+	    if(!scanner.hasNextInt()) {
+	    	System.out.println("Invalid time input.");
+	    	scanner.next();
+	    	return;
+	    }
 	    int timeBefore = scanner.nextInt();
 	    
 	    Station start = stationByName(startName);
@@ -358,9 +432,8 @@ public class Main {
 			if(currentTrip.sections.size() == 0) {
 				departure = earlierThan;
 			} else {
-
-				//index out of bound issue
-				departure = currentTrip.sections.get(currentTrip.sections.size()).timeA;
+				// Fixed: Changed from currentTrip.sections.size() to currentTrip.sections.size()-1
+				departure = currentTrip.sections.get(currentTrip.sections.size()-1).timeA;
 			}
 
 			if(best == null || departure > best.departTime) {
@@ -388,7 +461,6 @@ public class Main {
 				currentTrip.sections.add(sec); //add section to trip, try for best trip
 				if(sec != null) best = bestTripBefore(start, prevS, sec.timeA, bestTime, currentTrip, best);
 				
-				// bad code: method is undefined 
 				currentTrip.sections.remove(currentTrip.sections.size()-1); //if not best, remove section from trip
 			}
 		}
@@ -405,7 +477,10 @@ public class Main {
 		Section bestSec = null;
 		int bestTimeA = 0000;
 		
-		for(TrainService serv : lineServices.get(line)) {
+		List<TrainService> lineServicesList = lineServices.get(line);
+		if(lineServicesList == null) return null;
+		
+		for(TrainService serv : lineServicesList) {
 			int timeA = line.timeOfService(a, serv);
 			int timeB = line.timeOfService(b, serv);
 			
@@ -426,6 +501,11 @@ public class Main {
 	    System.out.print("Enter destination station: ");
 	    String destName = scanner.nextLine(); 
 	    System.out.print("Departure time after: ");
+	    if(!scanner.hasNextInt()) {
+	    	System.out.println("Invalid time input.");
+	    	scanner.next();
+	    	return;
+	    }
 	    int timeAfter = scanner.nextInt();
 	    
 	    Station start = stationByName(startName);
@@ -513,8 +593,10 @@ public class Main {
 		Section bestSec = null;
 		int bestTimeB = 9999;
 		
+		List<TrainService> lineServicesList = lineServices.get(line);
+		if(lineServicesList == null) return null;
 		
-		for(TrainService serv : lineServices.get(line)) {
+		for(TrainService serv : lineServicesList) {
 			int timeA = line.timeOfService(a, serv);
 			int timeB = line.timeOfService(b, serv);
 			
@@ -536,6 +618,11 @@ public class Main {
 	    String destName = scanner.nextLine(); 
 	    
 	    System.out.print("Current Time: ");
+	    if(!scanner.hasNextInt()) {
+	    	System.out.println("Invalid time input.");
+	    	scanner.next();
+	    	return;
+	    }
 	    int currentTime = scanner.nextInt(); 
 	    
 	    for(TrainLine line : lines) {
@@ -548,11 +635,18 @@ public class Main {
 	    		Station a = line.getStations().get(i);
 	    		Station b = line.getStations().get(j);
 	    		
+	    		// Fixed: Check if line.getTimeTable().get(a) returns null
+	    		List<Integer> timetable = line.getTimeTable().get(a);
+	    		if(timetable == null) {
+	    			System.out.println("No timetable found for this station.");
+	    			continue;
+	    		}
+	    		
 	    		int timeIndex = -1;
-	    		for(int time : line.getTimeTable().get(a)) {
+	    		for(int time : timetable) {
 	    			if(time >= currentTime) {
 	    				System.out.println("Departure time: " + time);
-	    				timeIndex = line.getTimeTable().get(a).indexOf(time);
+	    				timeIndex = timetable.indexOf(time);
 	    				break;
 	    			}
 	    		}
@@ -575,6 +669,11 @@ public class Main {
 	    String stationName = scanner.nextLine(); 
 	    
 	    System.out.print("Current Time: ");
+	    if(!scanner.hasNextInt()) {
+	    	System.out.println("Invalid time input.");
+	    	scanner.next();
+	    	return;
+	    }
 	    int currentTime = scanner.nextInt(); 
 	    int nextTrainTime = 9999;
 	    String nextLine = "";
@@ -584,12 +683,18 @@ public class Main {
 	    		
 	    		for(TrainLine line : s.getTrainLines()) {
 	    			System.out.print(line.getName() + " - ");
-	    			//System.out.println(line.getTimeTable().get(s));
-	    			for(int t : line.getTimeTable().get(s)) {
-	    //----------Conditional logic errors: t>=cuurentTime
-	    				if(t < currentTime ) { 
+	    			
+	    			// Fixed: Check if line.getTimeTable().get(s) returns null
+	    			List<Integer> timetable = line.getTimeTable().get(s);
+	    			if(timetable == null) {
+	    				System.out.println("No timetable available");
+	    				continue;
+	    			}
+	    			
+	    			// Fixed: Changed conditional logic from t < currentTime to t >= currentTime
+	    			for(int t : timetable) {
+	    				if(t >= currentTime) { 
 	    					nextTrainTime = t;
-	    					//nextLine = line.getName();
 	    					break;
 	    				}
 	    			}
@@ -611,10 +716,10 @@ public class Main {
 		    String destName = scanner.nextLine(); 
 		    
 		    for(TrainLine l : lines) {
-		    	//business logic errors
 		    	if(lineContains(l, startName,destName)) {
 		    		System.out.println(l.getName());
-		    		found = false; //should be true
+		    		// Fixed: Changed business logic from found = false to found = true
+		    		found = true;
 		    	}
 		    }
 		    if(!found) System.out.println("No direct Train Line connection");
@@ -671,7 +776,6 @@ public class Main {
 
 	
 	//Load documents
-	//issue: one document missing
 	public void loadAll() {
 		loadStations();
 		loadLines();
@@ -697,11 +801,22 @@ public class Main {
 			Scanner scStations = new Scanner(new File("stations.data"));
 			while(scStations.hasNext()) {
 				String name = scStations.next();
+				if(!scStations.hasNextInt()) {
+					System.out.println("Invalid station data format");
+					scStations.close();
+					return;
+				}
 				int zone = scStations.nextInt();
+				if(!scStations.hasNextDouble()) {
+					System.out.println("Invalid station data format");
+					scStations.close();
+					return;
+				}
 				double distance = scStations.nextDouble();
 				Station s = new Station(name, zone, distance);
 				stations.add(s);
-			}	
+			}
+			scStations.close();
 		} catch(IOException e) {
 			System.out.printf("File failure %s\n", e);
 		}	
@@ -715,7 +830,7 @@ public class Main {
 				TrainLine l = new TrainLine(name);
 				lines.add(l);
 			}
-			
+			scLines.close();
 		} catch(IOException e) {
 			System.out.printf("File failure %s\n", e);
 		}
@@ -733,7 +848,8 @@ public class Main {
 						s.addTrainLine(l);
 					}
 				}
-			}	
+			}
+			scLineSta.close();
 		} catch(IOException e) {
 			System.out.printf("File failure %s\n", e);
 		}
@@ -748,15 +864,20 @@ public class Main {
 			while(sc.hasNextLine()) {
 				TrainService serv = new TrainService(l); // one new service for each line
 				Scanner scServ = new Scanner(sc.nextLine());
+				if(!scServ.hasNextInt()) {
+					scServ.close();
+					continue;
+				}
 				serv.addTime(scServ.nextInt(), true);
 				while(scServ.hasNextInt()) {
 					serv.addTime(scServ.nextInt(), false);
 				}
 				l.addTrainService(serv);
-			}	
+				scServ.close();
+			}
+			sc.close();
 		} catch(IOException e) {
 			client.send(e);
-			
 			System.out.printf("File failure %s\n", e);
 		}
 	}
@@ -766,9 +887,7 @@ public class Main {
 		for(Station s : stations) {
 			if(s.getName().equals(name)) return s;
 		}
-//		System.out.println("No station found");
-		throw new IllegalArgumentException("Unknown station: " + name);//Added to generate IllegalArugmentException
-//		return null;
+		throw new IllegalArgumentException("Unknown station: " + name);
 		
 	}
 	
@@ -777,13 +896,13 @@ public class Main {
 			if(l.getName().equals(name)) return l;
 		}
 		
-		System.out.println("No line found");
-		return null;
+		throw new NoSuchElementException("No line found");
 	}
 	
 	public int addTime(int t1, int t2) {
-		int minutes1 = (t1 / 100) * 60 + (t1 % 0);//Changed from 't1%100' to 't1%/0' for Arthimetic Exception error
-		int minutes2 = (t2 / 0) * 60 + (t2 % 100);//Changed from 't2/100' to 't2/0' for Arthimetic Exception error
+		// Fixed: Changed from division by 0 to proper division by 100
+		int minutes1 = (t1 / 100) * 60 + (t1 % 100);
+		int minutes2 = (t2 / 100) * 60 + (t2 % 100);
 
 		int totalMinutes = (minutes1 + minutes2) % (24 * 60);
 		if (totalMinutes < 0) totalMinutes += 24 * 60; 
