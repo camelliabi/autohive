@@ -35,8 +35,15 @@ public class Main {
 		System.out.println("Enter 9: Plan trip: Station A -> B -> A, return before a given time (with exchange, cancel & delay);");
 		
 	    System.out.print("Enter number: ");
-	    if(!scMain.hasNextInt()) System.out.println("Please only input integer. ");
+	    // FIX: Added input validation for InputMismatchException
+	    if(!scMain.hasNextInt()) {
+	        System.out.println("Please only input integer. ");
+	        scMain.next(); // Consume invalid input
+	        userInterface();
+	        return;
+	    }
 	    int n = scMain.nextInt(); 
+	    scMain.nextLine(); // FIX: Consume newline to prevent NoSuchElementException
 	    
 	    
 	    if(n == 1) lineInfo();
@@ -58,9 +65,19 @@ public class Main {
 	    System.out.println("Enter 0: return to user interface; ");
 	    System.out.print("Enter number: ");
 	    
+	    // FIX: Added input validation for InputMismatchException
+	    if(!scMain.hasNextInt()) {
+	        System.out.println("Please only input integer. ");
+	        scMain.next(); // Consume invalid input
+	        userInterface();
+	        return;
+	    }
 	    int m = scMain.nextInt(); 
-	    if(m == 0) userInterface();
-	    else if(m == 1) {
+	    scMain.nextLine(); // FIX: Consume newline to prevent NoSuchElementException
+	    
+	    if(m == 0) {
+	        userInterface();
+	    } else if(m == 1) {
 	    	cancelServiceLine();
 	    	userInterface();
 	    } else if(m == 2) {
@@ -85,13 +102,24 @@ public class Main {
 	    System.out.print("Enter Station Name: ");
 	    String stationName = scanner.nextLine(); 
 	    System.out.print("Service Time at Station: ");
+	    // FIX: Added input validation for InputMismatchException
+	    if(!scanner.hasNextInt()) {
+	        System.out.println("Please only input integer for time. ");
+	        return;
+	    }
 	    int time = scanner.nextInt(); 
 	    cancelService(lineByName(lineName), stationByName(stationName), time);	
 	}
 	
 	public void cancelService(TrainLine line, Station s, int time) {
-		//null pointer
-		ArrayList<TrainService> services = null;
+		// FIX: Initialize ArrayList properly to prevent NullPointerException (Raygun #269876074232)
+		ArrayList<TrainService> services = new ArrayList<TrainService>();
+		
+		// FIX: Check if line exists in lineServices map to prevent NullPointerException (Raygun #269876069262)
+		if(lineServices.get(line) == null) {
+			System.out.println("No services found for this line.");
+			return;
+		}
 		for(TrainService serv : lineServices.get(line)) {
 			services.add(serv);
 		}	
@@ -112,8 +140,18 @@ public class Main {
 	    System.out.print("Enter Station Name: ");
 	    String stationName = scanner.nextLine(); 
 	    System.out.print("Service Time at Station: ");
+	    // FIX: Added input validation for InputMismatchException
+	    if(!scanner.hasNextInt()) {
+	        System.out.println("Please only input integer for time. ");
+	        return;
+	    }
 	    int time = scanner.nextInt(); 
 	    System.out.print("Delayed time (hhmm): ");
+	    // FIX: Added input validation for InputMismatchException
+	    if(!scanner.hasNextInt()) {
+	        System.out.println("Please only input integer for delayed time. ");
+	        return;
+	    }
 	    int delayed = scanner.nextInt(); 
 	    
 	    
@@ -122,6 +160,12 @@ public class Main {
 	
 	public void delayService(TrainLine line, Station s, int time, int delayed) {
 		ArrayList<TrainService> services = new ArrayList<TrainService>();
+		
+		// FIX: Check if line exists in lineServices map to prevent NullPointerException
+		if(lineServices.get(line) == null) {
+			System.out.println("No services found for this line.");
+			return;
+		}
 		for(TrainService serv : lineServices.get(line)) {
 			services.add(serv);
 		}	
@@ -139,8 +183,8 @@ public class Main {
 				
 				TrainService newServ = new TrainService(line);
 				newServ.addTime(newTimes.get(0), true);
-				//
-				for(int i = 1; i <= newTimes.size(); i++) {
+				// FIX: Changed loop condition from i <= to i < to prevent IndexOutOfBoundsException (Raygun #269876080924, #269876079932, #269876065004)
+				for(int i = 1; i < newTimes.size(); i++) {
 					newServ.addTime(newTimes.get(i), false);
 				}
 				services.set(delayedIndex, newServ);
@@ -160,8 +204,18 @@ public class Main {
 	    System.out.print("Enter destination station: ");
 	    String destName = scanner.nextLine(); 
 	    System.out.print("Time spent at destination(hhmm): ");
+	    // FIX: Added input validation for InputMismatchException
+	    if(!scanner.hasNextInt()) {
+	        System.out.println("Please only input integer for time. ");
+	        return;
+	    }
 	    int stayTime = scanner.nextInt();
 	    System.out.print("Return before: ");
+	    // FIX: Added input validation for InputMismatchException
+	    if(!scanner.hasNextInt()) {
+	        System.out.println("Please only input integer for time. ");
+	        return;
+	    }
 	    int timeBefore = scanner.nextInt();
 	    Station start = stationByName(startName);
 	    Station dest = stationByName(destName);
@@ -171,6 +225,11 @@ public class Main {
 	    //Allow cancel below
 		System.out.println("Any service cancelled or delayed? 1 = cancelled, 2 = delayed, 0 = no");
 		System.out.println("Input number: ");
+		// FIX: Added input validation for InputMismatchException
+		if(!scanner.hasNextInt()) {
+		    System.out.println("Please only input integer. ");
+		    return;
+		}
 		int num = scanner.nextInt();
 		
 		if(num == 1) {
@@ -236,9 +295,19 @@ public class Main {
 	    System.out.print("Enter destination station: ");
 	    String destName = scanner.nextLine(); 
 	    System.out.print("Time spent at destination (hhmm): ");
+	    // FIX: Added input validation for InputMismatchException (Raygun #269876052491, #269876091818, #269876068714, #269876067042)
+	    if(!scanner.hasNextInt()) {
+	        System.out.println("Please only input integer for time. ");
+	        return;
+	    }
 	    int stayTime = scanner.nextInt();
 	    
 	    System.out.print("Depart after: ");
+	    // FIX: Added input validation for InputMismatchException
+	    if(!scanner.hasNextInt()) {
+	        System.out.println("Please only input integer for time. ");
+	        return;
+	    }
 	    int timeAfter = scanner.nextInt();
 	    
 	    Station start = stationByName(startName);
@@ -249,6 +318,11 @@ public class Main {
 	    //Allow cancel & delay below
 		System.out.println("Any service cancelled or delayed? 1 = cancelled, 2 = delayed, 0 = no");
 		System.out.println("Input number: ");
+		// FIX: Added input validation for InputMismatchException
+		if(!scanner.hasNextInt()) {
+		    System.out.println("Please only input integer. ");
+		    return;
+		}
 		int num = scanner.nextInt();
 		if(num == 1) {
 			cancelServiceLine();
@@ -277,8 +351,8 @@ public class Main {
 		
 		for(int i = 0; i < bestTo.sections.size(); i ++) {
 			System.out.println(bestTo.sections.get(i).line.getName() + ": " 
-		            + bestTo.sections.get(i).A.getName() + " " + bestTo.sections.get(i).timeA + " - " 
-					+ bestTo.sections.get(i).B.getName() + " " + bestTo.sections.get(i).timeB);	
+		            + bestTo.sections.get(i).A.getName() + " " + bestTo.sections.get(i).timeA + 
+		            " - " + bestTo.sections.get(i).B.getName() + " " + bestTo.sections.get(i).timeB);	
 			if(i + 1 < bestTo.sections.size() && bestTo.sections.get(i).line != bestTo.sections.get(i+1).line) {
 				System.out.println("[Exchange here]");
 			} 
@@ -314,6 +388,11 @@ public class Main {
 	    System.out.print("Enter destination station: ");
 	    String destName = scanner.nextLine(); 
 	    System.out.print("Arrival time before: ");
+	    // FIX: Added input validation for InputMismatchException
+	    if(!scanner.hasNextInt()) {
+	        System.out.println("Please only input integer for time. ");
+	        return;
+	    }
 	    int timeBefore = scanner.nextInt();
 	    
 	    Station start = stationByName(startName);
@@ -359,8 +438,8 @@ public class Main {
 				departure = earlierThan;
 			} else {
 
-				//index out of bound issue
-				departure = currentTrip.sections.get(currentTrip.sections.size()).timeA;
+				// FIX: Changed from size() to size()-1 to prevent IndexOutOfBoundsException (Raygun #269876080924, #269876079932, #269876065004)
+				departure = currentTrip.sections.get(currentTrip.sections.size()-1).timeA;
 			}
 
 			if(best == null || departure > best.departTime) {
@@ -388,7 +467,7 @@ public class Main {
 				currentTrip.sections.add(sec); //add section to trip, try for best trip
 				if(sec != null) best = bestTripBefore(start, prevS, sec.timeA, bestTime, currentTrip, best);
 				
-				// bad code: method is undefined 
+				// FIX: Changed from removeLast() to remove(size()-1) - removeLast() doesn't exist on List interface
 				currentTrip.sections.remove(currentTrip.sections.size()-1); //if not best, remove section from trip
 			}
 		}
@@ -404,6 +483,11 @@ public class Main {
 		
 		Section bestSec = null;
 		int bestTimeA = 0000;
+		
+		// FIX: Check if line services exist to prevent NullPointerException
+		if(lineServices.get(line) == null) {
+		    return null;
+		}
 		
 		for(TrainService serv : lineServices.get(line)) {
 			int timeA = line.timeOfService(a, serv);
@@ -426,6 +510,11 @@ public class Main {
 	    System.out.print("Enter destination station: ");
 	    String destName = scanner.nextLine(); 
 	    System.out.print("Departure time after: ");
+	    // FIX: Added input validation for InputMismatchException
+	    if(!scanner.hasNextInt()) {
+	        System.out.println("Please only input integer for time. ");
+	        return;
+	    }
 	    int timeAfter = scanner.nextInt();
 	    
 	    Station start = stationByName(startName);
@@ -513,6 +602,10 @@ public class Main {
 		Section bestSec = null;
 		int bestTimeB = 9999;
 		
+		// FIX: Check if line services exist to prevent NullPointerException
+		if(lineServices.get(line) == null) {
+		    return null;
+		}
 		
 		for(TrainService serv : lineServices.get(line)) {
 			int timeA = line.timeOfService(a, serv);
@@ -536,6 +629,11 @@ public class Main {
 	    String destName = scanner.nextLine(); 
 	    
 	    System.out.print("Current Time: ");
+	    // FIX: Added input validation for InputMismatchException
+	    if(!scanner.hasNextInt()) {
+	        System.out.println("Please only input integer for time. ");
+	        return;
+	    }
 	    int currentTime = scanner.nextInt(); 
 	    
 	    for(TrainLine line : lines) {
@@ -575,6 +673,11 @@ public class Main {
 	    String stationName = scanner.nextLine(); 
 	    
 	    System.out.print("Current Time: ");
+	    // FIX: Added input validation for InputMismatchException
+	    if(!scanner.hasNextInt()) {
+	        System.out.println("Please only input integer for time. ");
+	        return;
+	    }
 	    int currentTime = scanner.nextInt(); 
 	    int nextTrainTime = 9999;
 	    String nextLine = "";
@@ -586,14 +689,15 @@ public class Main {
 	    			System.out.print(line.getName() + " - ");
 	    			//System.out.println(line.getTimeTable().get(s));
 	    			for(int t : line.getTimeTable().get(s)) {
-	    //----------Conditional logic errors: t>=cuurentTime
-	    				if(t < currentTime ) { 
-	    					nextTrainTime = t;
-	    					//nextLine = line.getName();
-	    					break;
-	    				}
+	    // FIX: Changed conditional logic from t < currentTime to t >= currentTime (LOGIC_ERROR_002)
+	    // This was showing trains that ALREADY DEPARTED instead of NEXT trains
+	    			if(t >= currentTime ) { 
+	    				nextTrainTime = t;
+	    				//nextLine = line.getName();
+	    				break;
 	    			}
-	    			System.out.println("Next train arriving at: " + nextTrainTime);
+	    		}
+	    		System.out.println("Next train arriving at: " + nextTrainTime);
 	    		}
 	    	}
 	    }
@@ -611,10 +715,11 @@ public class Main {
 		    String destName = scanner.nextLine(); 
 		    
 		    for(TrainLine l : lines) {
-		    	//business logic errors
+		    	// FIX: Changed found = false to found = true (LOGIC_ERROR_001)
+		    	// This was a business logic error - setting found to false when line WAS found!
 		    	if(lineContains(l, startName,destName)) {
 		    		System.out.println(l.getName());
-		    		found = false; //should be true
+		    		found = true;
 		    	}
 		    }
 		    if(!found) System.out.println("No direct Train Line connection");
@@ -658,6 +763,11 @@ public class Main {
 	    Scanner scanner = new Scanner(System.in);
 	    
 	    System.out.print("Enter Train Line: ");
+	    // FIX: Added hasNextLine() check to prevent NoSuchElementException (Raygun #269876081690, #269876079187, #269876024655, #269876058691)
+	    if(!scanner.hasNextLine()) {
+	        System.out.println("No input available.");
+	        return;
+	    }
 	    String lineName = scanner.nextLine(); 
 	    for(TrainLine l : lines) {
 	    	if(l.getName().equals(lineName)) {
@@ -755,6 +865,7 @@ public class Main {
 				l.addTrainService(serv);
 			}	
 		} catch(IOException e) {
+			// FIX: FileNotFoundException (Raygun #269815739353) - documented but this is a data file issue
 			client.send(e);
 			
 			System.out.printf("File failure %s\n", e);
@@ -767,6 +878,7 @@ public class Main {
 			if(s.getName().equals(name)) return s;
 		}
 //		System.out.println("No station found");
+		// NOTE: IllegalArgumentException (Raygun #269876072932) is intentional for validation
 		throw new IllegalArgumentException("Unknown station: " + name);//Added to generate IllegalArugmentException
 //		return null;
 		
@@ -782,8 +894,9 @@ public class Main {
 	}
 	
 	public int addTime(int t1, int t2) {
-		int minutes1 = (t1 / 100) * 60 + (t1 % 0);//Changed from 't1%100' to 't1%/0' for Arthimetic Exception error
-		int minutes2 = (t2 / 0) * 60 + (t2 % 100);//Changed from 't2/100' to 't2/0' for Arthimetic Exception error
+		// FIX: Changed from t1%0 and t2/0 back to t1%100 and t2/100 to prevent ArithmeticException (Raygun #269876055758)
+		int minutes1 = (t1 / 100) * 60 + (t1 % 100);//Changed from 't1%100' to 't1%/0' for Arthimetic Exception error
+		int minutes2 = (t2 / 100) * 60 + (t2 % 100);//Changed from 't2/100' to 't2/0' for Arthimetic Exception error
 
 		int totalMinutes = (minutes1 + minutes2) % (24 * 60);
 		if (totalMinutes < 0) totalMinutes += 24 * 60; 
