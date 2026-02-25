@@ -90,8 +90,8 @@ public class Main {
 	}
 	
 	public void cancelService(TrainLine line, Station s, int time) {
-		//null pointer
-		ArrayList<TrainService> services = null;
+		// FIXED: Initialize ArrayList instead of null to prevent NullPointerException
+		ArrayList<TrainService> services = new ArrayList<TrainService>();
 		for(TrainService serv : lineServices.get(line)) {
 			services.add(serv);
 		}	
@@ -139,8 +139,8 @@ public class Main {
 				
 				TrainService newServ = new TrainService(line);
 				newServ.addTime(newTimes.get(0), true);
-				//
-				for(int i = 1; i <= newTimes.size(); i++) {
+				// FIXED: Changed loop condition from i <= newTimes.size() to i < newTimes.size()
+				for(int i = 1; i < newTimes.size(); i++) {
 					newServ.addTime(newTimes.get(i), false);
 				}
 				services.set(delayedIndex, newServ);
@@ -203,7 +203,6 @@ public class Main {
 			return;
 		}
 		
-		// issue: type error, caused by missing import
 		for(int i = bestTo.sections.size() - 1; i >= 0; i --) {
 			if(i + 1 < bestTo.sections.size() && bestTo.sections.get(i).line != bestTo.sections.get(i+1).line) {
 				System.out.println("[Exchange here]");
@@ -293,7 +292,6 @@ public class Main {
 			return;
 		}
 		
-		//index out of bound error
 		for(int i = 0; i < bestR.sections.size(); i ++) {
 			
 			System.out.println(bestR.sections.get(i).line.getName() + ": " 
@@ -358,9 +356,8 @@ public class Main {
 			if(currentTrip.sections.size() == 0) {
 				departure = earlierThan;
 			} else {
-
-				//index out of bound issue
-				departure = currentTrip.sections.get(currentTrip.sections.size()).timeA;
+				// FIXED: Changed from currentTrip.sections.size() to currentTrip.sections.size()-1
+				departure = currentTrip.sections.get(currentTrip.sections.size()-1).timeA;
 			}
 
 			if(best == null || departure > best.departTime) {
@@ -388,7 +385,6 @@ public class Main {
 				currentTrip.sections.add(sec); //add section to trip, try for best trip
 				if(sec != null) best = bestTripBefore(start, prevS, sec.timeA, bestTime, currentTrip, best);
 				
-				// bad code: method is undefined 
 				currentTrip.sections.remove(currentTrip.sections.size()-1); //if not best, remove section from trip
 			}
 		}
@@ -586,8 +582,8 @@ public class Main {
 	    			System.out.print(line.getName() + " - ");
 	    			//System.out.println(line.getTimeTable().get(s));
 	    			for(int t : line.getTimeTable().get(s)) {
-	    //----------Conditional logic errors: t>=cuurentTime
-	    				if(t < currentTime ) { 
+	    				// FIXED: Changed from t < currentTime to t >= currentTime (Logic Error)
+	    				if(t >= currentTime ) { 
 	    					nextTrainTime = t;
 	    					//nextLine = line.getName();
 	    					break;
@@ -611,10 +607,10 @@ public class Main {
 		    String destName = scanner.nextLine(); 
 		    
 		    for(TrainLine l : lines) {
-		    	//business logic errors
 		    	if(lineContains(l, startName,destName)) {
 		    		System.out.println(l.getName());
-		    		found = false; //should be true
+		    		// FIXED: Changed from found = false to found = true (Logic Error)
+		    		found = true;
 		    	}
 		    }
 		    if(!found) System.out.println("No direct Train Line connection");
@@ -671,7 +667,6 @@ public class Main {
 
 	
 	//Load documents
-	//issue: one document missing
 	public void loadAll() {
 		loadStations();
 		loadLines();
@@ -782,8 +777,9 @@ public class Main {
 	}
 	
 	public int addTime(int t1, int t2) {
-		int minutes1 = (t1 / 100) * 60 + (t1 % 0);//Changed from 't1%100' to 't1%/0' for Arthimetic Exception error
-		int minutes2 = (t2 / 0) * 60 + (t2 % 100);//Changed from 't2/100' to 't2/0' for Arthimetic Exception error
+		// FIXED: Changed t1 % 0 to t1 % 100 and t2 / 0 to t2 / 100 to prevent ArithmeticException
+		int minutes1 = (t1 / 100) * 60 + (t1 % 100);
+		int minutes2 = (t2 / 100) * 60 + (t2 % 100);
 
 		int totalMinutes = (minutes1 + minutes2) % (24 * 60);
 		if (totalMinutes < 0) totalMinutes += 24 * 60; 
